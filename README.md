@@ -1,0 +1,1 @@
+Windows console implementation of Minesweeper game. Run `build_and_run.bat` script to build and start using CMake.
