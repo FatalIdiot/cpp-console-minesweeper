@@ -1,13 +1,10 @@
 #include "gameState.h"
 
-#include "testScene.h"
-#include "mainMenu.h"
-
 cGameState::cGameState(LPCWSTR title) :
     mInputManager(), mWindowManager(title)
 {
-    mScenes["test"] = std::make_unique<cTestScene>(this);
     mScenes["mainmenu"] = std::make_unique<cMainMenuScene>(this);
+    mScenes["game"] = std::make_unique<cGameScene>(this);
     StartScene("mainmenu");
 }
 cGameState::~cGameState() {}

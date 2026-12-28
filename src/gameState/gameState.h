@@ -12,6 +12,9 @@
 
 #include "keyDefines.h"
 
+#include "mainMenu.h"
+#include "gameScene.h"
+
 class cGameState : public IInputHandler {
     public:
         cGameState(LPCWSTR title);
@@ -26,6 +29,8 @@ class cGameState : public IInputHandler {
 
         IScene* GetActiveScene() const;
         void StartScene(std::string sceneName);
+
+        GameSceneParams mGameParams;
 
     private:
         IScene* mpActiveScene = nullptr;

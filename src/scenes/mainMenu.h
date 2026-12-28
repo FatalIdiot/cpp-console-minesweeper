@@ -1,12 +1,13 @@
 #pragma once
 
 #include "iScene.h"
-#include "gameState.h"
+class cGameState;
+struct GameSceneParams;
 
 enum class GameModes {
     NOVICE = 0,
-    AMATURE,
-    PRO
+    AMATURE = 1,
+    PRO = 2
 };
 
 class cMainMenuScene : public IScene {
@@ -20,6 +21,8 @@ class cMainMenuScene : public IScene {
         bool HandleInput(int key) override;
 
     private:
-        short selectedMode = 0;
+        int selectedMode = 0;
         cGameState* mGameState = nullptr;
+
+        GameSceneParams GetSelectedParams();
 };

@@ -1,11 +1,17 @@
 #pragma once
 
 #include "iScene.h"
-#include "gameState.h"
+class cGameState;
 
-class cTestScene : public IScene {
+struct GameSceneParams {
+    int gridW;
+    int gridH;
+    int mines;
+};
+
+class cGameScene : public IScene {
     public:
-        cTestScene(cGameState* gameState);
+        cGameScene(cGameState* gameState);
 
         void OnStart() override;
         void OnEnd() override;
@@ -13,6 +19,9 @@ class cTestScene : public IScene {
         void RenderScene(cWindowManager& window) override;
         bool HandleInput(int key) override;
 
+        void SetStartData(GameSceneParams params);
+
     private:
         cGameState* mGameState = nullptr;
+        GameSceneParams mParams;
 };

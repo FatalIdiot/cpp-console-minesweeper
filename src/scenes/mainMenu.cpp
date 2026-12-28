@@ -1,9 +1,9 @@
 #include <iostream>
 
+#include "gameState.h"
 #include "mainMenu.h"
 #include "charDefines.h"
 #include "keyDefines.h"
-
 
 cMainMenuScene::cMainMenuScene(cGameState* gameState) {
     mGameState = gameState;
@@ -68,9 +68,21 @@ bool cMainMenuScene::HandleInput(int key) {
             selectedMode = ++selectedMode % 3;
             return true;
         case KEY_ENTER:
-            mGameState->StartScene("test");
+            mGameState->mGameParams = GetSelectedParams();
+            mGameState->StartScene("game");
             return true;
         default:
             return false;
+    }
+}
+
+GameSceneParams cMainMenuScene::GetSelectedParams() {
+    switch(selectedMode) {
+        case static_cast<int>(GameModes::AMATURE):
+            return { 1, 1, 1 };
+        case static_cast<int>(GameModes::PRO):
+            return { 1, 1, 2 };
+        default:
+            return { 1, 1, 0 };
     }
 }
