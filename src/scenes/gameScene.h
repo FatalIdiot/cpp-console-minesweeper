@@ -16,7 +16,8 @@ struct GameSceneParams {
 // + Place mines randomly 
 // + Implement cursor coords and movement
 // + Implement cell flagging
-// - Implement cell opening with revealing empty cells
+// + Set mines counts after placing mines
+// + Implement cell opening with revealing empty cells
 // - Implement win condition if all cells with mines are flagged
 // - Implement explosion
 
@@ -38,11 +39,12 @@ class cGameScene : public IScene {
         bool HandleInput(int key) override;
 
         void DrawCell(cWindowManager& window, GameCell& cell, vec2<int> coords);
+        void RevealCells(GameCell& cell, vec2<int> coords);
 
     private:
         unsigned short drawOffsetX, drawOffsetY;
 
-        cGameState* mGameState = nullptr;
+        cGameState* mpGameState = nullptr;
         vec2<int> mCursorPos;
         GameSceneParams mParams;
         GameCell* mpCellGrid = nullptr;

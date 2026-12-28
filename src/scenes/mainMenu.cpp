@@ -25,8 +25,8 @@ void cMainMenuScene::RenderScene(cWindowManager& window) {
     window.SetCursor(window.GetWidth() / 2 - 5, 1);
     std::cout << COLOR(COLOR_RED) "MINESWEEPER" COLOR_RESET;
 
-    window.SetCursor(window.GetWidth() / 2 - 4, 4);
-    std::cout << (char)174 << " ENTER " << (char)175;
+    window.SetCursor(window.GetWidth() / 2 - 8, 4);
+    std::cout << (char)174 << " ENTER | SPACE " << (char)175;
 
     window.SetCursor(window.GetWidth() / 2 - 5, 5);
     std::cout << "ESC to exit";
@@ -68,6 +68,7 @@ bool cMainMenuScene::HandleInput(int key) {
             selectedMode = ++selectedMode % 3;
             return true;
         case KEY_ENTER:
+        case KEY_SPACE:
             mGameState->mGameParams = GetSelectedParams();
             mGameState->StartScene("game");
             return true;
