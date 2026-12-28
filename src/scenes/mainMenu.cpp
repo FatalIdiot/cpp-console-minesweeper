@@ -10,7 +10,7 @@ cMainMenuScene::cMainMenuScene(cGameState* gameState) {
 }
 
 void cMainMenuScene::OnStart() {
-    selectedMode = 0;
+    selectedMode = 1;
 }
 
 void cMainMenuScene::OnEnd() {
@@ -23,7 +23,7 @@ void cMainMenuScene::Update() {
 
 void cMainMenuScene::RenderScene(cWindowManager& window) {
     window.SetCursor(window.GetWidth() / 2 - 5, 1);
-    std::cout << "\033[31mMINESWEEPER" COLOR_RESET "Test";
+    std::cout << COLOR(COLOR_RED) "MINESWEEPER" COLOR_RESET;
 
     window.SetCursor(window.GetWidth() / 2 - 4, 4);
     std::cout << (char)174 << " ENTER " << (char)175;
@@ -38,21 +38,21 @@ void cMainMenuScene::RenderScene(cWindowManager& window) {
     window.DrawRect({ containerWidth * selectedMode, offsetY - 1 }, { containerWidth, 5 }, CHAR_BLOCK);
 
     window.SetCursor(containerWidth * 0 + offsetX, offsetY); 
-    std::cout << "Novice";
+    std::cout << COLOR(COLOR_YELLOW) "Novice" COLOR_RESET;
     window.SetCursor(containerWidth * 0 + offsetX, offsetY + 1);
     std::cout << "9 x 9 grid";
     window.SetCursor(containerWidth * 0 + offsetX, offsetY + 2);
     std::cout << "10 mins";
 
     window.SetCursor(containerWidth * 1 + offsetX, offsetY);
-    std::cout << "Amature";
+    std::cout << COLOR(COLOR_YELLOW) "Amature" COLOR_RESET;
     window.SetCursor(containerWidth * 1 + offsetX, offsetY + 1);
     std::cout << "16 x 16 grid";
     window.SetCursor(containerWidth * 1 + offsetX, offsetY + 2);
     std::cout << "40 mins";
 
     window.SetCursor(containerWidth * 2 + offsetX, offsetY);
-    std::cout << "Pro";
+    std::cout << COLOR(COLOR_YELLOW) "Pro" COLOR_RESET;
     window.SetCursor(containerWidth * 2 + offsetX, offsetY + 1);
     std::cout << "30 x 16 grid";
     window.SetCursor(containerWidth * 2 + offsetX, offsetY + 2);

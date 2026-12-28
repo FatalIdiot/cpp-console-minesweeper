@@ -21,7 +21,7 @@ class cMainMenuScene : public IScene {
         bool HandleInput(int key) override;
 
     private:
-        int selectedMode = 0;
+        int selectedMode;
         cGameState* mGameState = nullptr;
 
         GameSceneParams GetSelectedParams();
