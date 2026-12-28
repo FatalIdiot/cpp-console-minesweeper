@@ -12,5 +12,6 @@
 #define COLOR_YELLOW 33
 #define COLOR_BLUE 34
 #define COLOR_WHITE 37
+#define COLOR_CURSOR 33;103
 #define COLOR(color) "\033[" STRINGIFY(color) "m"
-#define COLOR_RESET "\033[0m"
+#define COLOR_RESET "\033[0;0m"

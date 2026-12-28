@@ -115,20 +115,20 @@ bool cGameScene::HandleInput(int key) {
 
 void cGameScene::DrawCell(cWindowManager& window, GameCell& cell, vec2<int> coords) {
     bool isAtCursor = mCursorPos == coords;
-    std::string cursorColor = isAtCursor ? COLOR(COLOR_YELLOW) : COLOR_RESET;
+    std::string cursorColor = isAtCursor ? COLOR(COLOR_CURSOR) : COLOR_RESET;
 
     window.SetCursor(coords.x + drawOffsetX, coords.y + drawOffsetY);
     if(cell.isFlagged) {
-        std::cout << (isAtCursor ? cursorColor : COLOR(COLOR_GREEN)) << (char)CHAR_FLAG;
+        std::cout << (isAtCursor ? cursorColor : COLOR(COLOR_GREEN)) << (char)CHAR_FLAG << COLOR_RESET;
         return;
     }
     if(!cell.isOpen) {
-        std::cout << cursorColor << (char)CHAR_BLOCK;
+        std::cout << cursorColor << (char)CHAR_BLOCK << COLOR_RESET;
         return;
     }
 
     if(cell.isOpen && cell.minesCount == 0) {
-        std::cout << cursorColor << (char)CHAR_DOT;
+        std::cout << cursorColor << (char)CHAR_DOT << COLOR_RESET;
         return;
     } else {
         std::cout << cursorColor << cell.minesCount;
