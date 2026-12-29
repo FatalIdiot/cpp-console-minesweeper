@@ -201,6 +201,7 @@ void cGameScene::RevealCells(GameCell& cell, vec2<int> coords) {
 void cGameScene::LoseGame() {
     mGameStage = GameStage::LOST;
 
+    mpGameState->mExplosionCenter = { mCursorPos.x + drawOffsetX, mCursorPos.y + drawOffsetY };
     if(mpGameState->mpExplosionData != nullptr)
         delete[] mpGameState->mpExplosionData;
     mpGameState->mpExplosionData = new ExplosionCell[mParams.gridH * mParams.gridW];

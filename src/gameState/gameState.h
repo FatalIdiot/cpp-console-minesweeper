@@ -33,6 +33,7 @@ class cGameState : public IInputHandler {
 
         GameSceneParams mGameParams;
         ExplosionCell* mpExplosionData = nullptr;
+        vec2<int> mExplosionCenter;
 
     private:
         IScene* mpActiveScene = nullptr;
