@@ -18,6 +18,8 @@ void cGameScene::OnStart() {
 
     mParams = mpGameState->mGameParams;
 
+    mGameStage = GameStage::PLAYING;
+    mClosedCells = mParams.gridH * mParams.gridW;
     drawOffsetX = mpGameState->mWindowManager.GetWidth() / 2 - mParams.gridW / 2;
     drawOffsetY = mpGameState->mWindowManager.GetHeight() / 2 - mParams.gridH / 2;
 
@@ -56,7 +58,9 @@ void cGameScene::OnEnd() {
 }
 
 void cGameScene::Update() {
-
+    if(mGameStage == GameStage::PLAYING && mClosedCells <= mParams.mines) {
+        mGameStage = GameStage::WON;
+    }
 }
 
 void cGameScene::RenderScene(cWindowManager& window) {    
@@ -69,9 +73,21 @@ void cGameScene::RenderScene(cWindowManager& window) {
 }
 
 bool cGameScene::HandleInput(int key) {
+    if(mGameStage == GameStage::WON) {
+        switch(key) {
+            case KEY_ESC:
+                mpGameState->StartScene("mainmenu");
+                return true;
+        }
+        return false;
+    }
+
     int cursorX = mCursorPos.x;
     int cursorY = mCursorPos.y;
     switch(key) {
+        case KEY_BACKSPACE:
+            mGameStage = GameStage::WON;
+            return true;
         case KEY_ESC:
             mpGameState->StartScene("mainmenu");
             return true;
@@ -82,15 +98,7 @@ bool cGameScene::HandleInput(int key) {
                 !mpCellGrid[mCursorPos.y * mParams.gridH + mCursorPos.x].isFlagged;
             return true;
         case KEY_SPACE:
-            if(mpCellGrid[mCursorPos.y * mParams.gridH + mCursorPos.x].hasMine)
-                mpGameState->StartScene("mainmenu");
-
-            mpCellGrid[mCursorPos.y * mParams.gridH + mCursorPos.x].isOpen = true;
-            mpCellGrid[mCursorPos.y * mParams.gridH + mCursorPos.x].isFlagged = false;
-            if(mpCellGrid[mCursorPos.y * mParams.gridH + mCursorPos.x].minesCount == 0 && 
-                !mpCellGrid[mCursorPos.y * mParams.gridH + mCursorPos.x].hasMine
-            )
-                RevealCells(mpCellGrid[mCursorPos.y * mParams.gridH + mCursorPos.x], mCursorPos);
+            OpenCell(mpCellGrid[mCursorPos.y * mParams.gridH + mCursorPos.x], mCursorPos);
             return true;
         case KEY_UP:
             cursorY = std::clamp(--cursorY, 0, mParams.gridH - 1);
@@ -114,6 +122,12 @@ bool cGameScene::HandleInput(int key) {
 }
 
 void cGameScene::DrawCell(cWindowManager& window, GameCell& cell, vec2<int> coords) {
+    if(mGameStage == GameStage::WON) {
+        window.SetCursor(coords.x + drawOffsetX, coords.y + drawOffsetY);
+        std::cout << COLOR(COLOR_GREEN) << (char)CHAR_FLAG;
+        return;
+    }
+
     bool isAtCursor = mCursorPos == coords;
     std::string cursorColor = isAtCursor ? COLOR(COLOR_CURSOR) : COLOR_RESET;
 
@@ -127,12 +141,30 @@ void cGameScene::DrawCell(cWindowManager& window, GameCell& cell, vec2<int> coor
         return;
     }
 
-    if(cell.isOpen && cell.minesCount == 0) {
+    if(cell.isOpen && cell.hasMine) {
+        std::cout << COLOR(COLOR_RED) << (char)CHAR_MINE << COLOR_RESET;
+    } else if(cell.isOpen && cell.minesCount == 0) {
         std::cout << cursorColor << (char)CHAR_DOT << COLOR_RESET;
         return;
     } else {
         std::cout << cursorColor << cell.minesCount;
     }
+}
+
+void cGameScene::OpenCell(GameCell& cell, vec2<int> coords) {
+    if(cell.isOpen)
+        return;
+    mClosedCells--;
+
+    if(cell.hasMine)
+        mGameStage = GameStage::LOST;
+
+    cell.isOpen = true;
+    cell.isFlagged = false;
+    if(cell.minesCount == 0 && 
+        !cell.hasMine
+    )
+        RevealCells(cell, coords);
 }
 
 void cGameScene::RevealCells(GameCell& cell, vec2<int> coords) {
@@ -146,6 +178,7 @@ void cGameScene::RevealCells(GameCell& cell, vec2<int> coords) {
                 continue;
             if(mpCellGrid[i * mParams.gridH + j].minesCount == 0) {
                 mpCellGrid[i * mParams.gridH + j].isOpen = true;
+                mClosedCells--;
                 RevealCells(mpCellGrid[i * mParams.gridH + j], { j, i });
 
                 for(int h = i - 1; h < i + 2; h++) {
@@ -154,8 +187,10 @@ void cGameScene::RevealCells(GameCell& cell, vec2<int> coords) {
                     for(int k = j - 1; k < j + 2; k++) {
                         if(k < 0 || k >= mParams.gridW)
                             continue;
-                        if(!mpCellGrid[h * mParams.gridH + k].hasMine)
+                        if(!mpCellGrid[h * mParams.gridH + k].hasMine && !mpCellGrid[h * mParams.gridH + k].isOpen) {
                             mpCellGrid[h * mParams.gridH + k].isOpen = true;
+                            mClosedCells--;
+                        }
                     }
                 }
             }

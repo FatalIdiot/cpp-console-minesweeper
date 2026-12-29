@@ -10,6 +10,12 @@ struct GameSceneParams {
     int mines;
 };
 
+enum class GameStage {
+    PLAYING,
+    WON,
+    LOST
+};
+
 // TODOs:
 // + Allocate map array (cell data structure)
 // + Draw map (empty cells with offset, drawing with function using cell data)
@@ -18,7 +24,7 @@ struct GameSceneParams {
 // + Implement cell flagging
 // + Set mines counts after placing mines
 // + Implement cell opening with revealing empty cells
-// - Implement win condition if all cells with mines are flagged
+// + Implement win condition if all cells with mines are flagged
 // - Implement explosion
 
 struct GameCell {
@@ -38,11 +44,14 @@ class cGameScene : public IScene {
         void RenderScene(cWindowManager& window) override;
         bool HandleInput(int key) override;
 
-        void DrawCell(cWindowManager& window, GameCell& cell, vec2<int> coords);
-        void RevealCells(GameCell& cell, vec2<int> coords);
-
     private:
+        GameStage mGameStage;
+        int mClosedCells;
         unsigned short drawOffsetX, drawOffsetY;
+
+        void DrawCell(cWindowManager& window, GameCell& cell, vec2<int> coords);
+        void OpenCell(GameCell& cell, vec2<int> coords);
+        void RevealCells(GameCell& cell, vec2<int> coords);
 
         cGameState* mpGameState = nullptr;
         vec2<int> mCursorPos;
