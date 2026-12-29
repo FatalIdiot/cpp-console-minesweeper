@@ -5,9 +5,12 @@ cGameState::cGameState(LPCWSTR title) :
 {
     mScenes["mainmenu"] = std::make_unique<cMainMenuScene>(this);
     mScenes["game"] = std::make_unique<cGameScene>(this);
+    mScenes["explode"] = std::make_unique<cExplosionScene>(this);
     StartScene("mainmenu");
 }
-cGameState::~cGameState() {}
+cGameState::~cGameState() {
+    delete[] mpExplosionData;
+}
 
 bool cGameState::HandleInput(int key) {
     switch(key) {

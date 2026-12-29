@@ -16,17 +16,6 @@ enum class GameStage {
     LOST
 };
 
-// TODOs:
-// + Allocate map array (cell data structure)
-// + Draw map (empty cells with offset, drawing with function using cell data)
-// + Place mines randomly 
-// + Implement cursor coords and movement
-// + Implement cell flagging
-// + Set mines counts after placing mines
-// + Implement cell opening with revealing empty cells
-// + Implement win condition if all cells with mines are flagged
-// - Implement explosion
-
 struct GameCell {
     bool isOpen = false;
     bool hasMine = false;
@@ -52,6 +41,7 @@ class cGameScene : public IScene {
         void DrawCell(cWindowManager& window, GameCell& cell, vec2<int> coords);
         void OpenCell(GameCell& cell, vec2<int> coords);
         void RevealCells(GameCell& cell, vec2<int> coords);
+        void LoseGame();
 
         cGameState* mpGameState = nullptr;
         vec2<int> mCursorPos;

@@ -14,6 +14,7 @@
 
 #include "mainMenu.h"
 #include "gameScene.h"
+#include "explosionScene.h"
 
 class cGameState : public IInputHandler {
     public:
@@ -31,6 +32,7 @@ class cGameState : public IInputHandler {
         void StartScene(std::string sceneName);
 
         GameSceneParams mGameParams;
+        ExplosionCell* mpExplosionData = nullptr;
 
     private:
         IScene* mpActiveScene = nullptr;

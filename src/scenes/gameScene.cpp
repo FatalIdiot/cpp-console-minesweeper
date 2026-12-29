@@ -8,6 +8,7 @@
 #include "charDefines.h"
 #include "gameState.h"
 #include "gameScene.h"
+#include "explosionScene.h"
 
 cGameScene::cGameScene(cGameState* gameState) {
     mpGameState = gameState;
@@ -85,9 +86,6 @@ bool cGameScene::HandleInput(int key) {
     int cursorX = mCursorPos.x;
     int cursorY = mCursorPos.y;
     switch(key) {
-        case KEY_BACKSPACE:
-            mGameStage = GameStage::WON;
-            return true;
         case KEY_ESC:
             mpGameState->StartScene("mainmenu");
             return true;
@@ -152,12 +150,12 @@ void cGameScene::DrawCell(cWindowManager& window, GameCell& cell, vec2<int> coor
 }
 
 void cGameScene::OpenCell(GameCell& cell, vec2<int> coords) {
-    if(cell.isOpen)
+    if(cell.isOpen || cell.isFlagged)
         return;
     mClosedCells--;
 
     if(cell.hasMine)
-        mGameStage = GameStage::LOST;
+        LoseGame();
 
     cell.isOpen = true;
     cell.isFlagged = false;
@@ -196,4 +194,44 @@ void cGameScene::RevealCells(GameCell& cell, vec2<int> coords) {
             }
         }
     }
+}
+
+void cGameScene::LoseGame() {
+    mGameStage = GameStage::LOST;
+
+    if(mpGameState->mpExplosionData != nullptr)
+        delete[] mpGameState->mpExplosionData;
+    mpGameState->mpExplosionData = new ExplosionCell[mParams.gridH * mParams.gridW];
+    int x, y;
+    char ch;
+    unsigned short color;
+    for(int i = 0; i < mParams.gridH * mParams.gridW; i++){
+        ch = (char)CHAR_BLOCK;
+        color = COLOR_WHITE;
+        if(mpCellGrid[i].hasMine) {
+            ch = (char)CHAR_MINE;
+            color = COLOR_RED;
+        } else if(mpCellGrid[i].isFlagged) {
+            ch = (char)CHAR_FLAG;
+            color = COLOR_GREEN;
+        } else if(mpCellGrid[i].isOpen) {
+            ch = (mpCellGrid[i].minesCount > 0 ? mpCellGrid[i].minesCount : (char)CHAR_DOT);
+        }
+
+        y = i / mParams.gridW;
+        x = i % mParams.gridW;   
+
+        float r = (static_cast<float>(rand()) / static_cast<float>(RAND_MAX)) * 0.2f + 0.9f;
+        float forceMultX = 1.0f - static_cast<float>(x - mCursorPos.x) / static_cast<float>(mpGameState->mWindowManager.GetWidth());
+        float forceMultY = 1.0f - static_cast<float>(y - mCursorPos.y) / static_cast<float>(mpGameState->mWindowManager.GetHeight());
+
+        mpGameState->mpExplosionData[i] = {
+            ch, color, 
+            { static_cast<float>(x + drawOffsetX), static_cast<float>(y + drawOffsetY) }, 
+            {0.0f, 0.0f}, 
+            {static_cast<float>(x - mCursorPos.x) * explosionForce * forceMultX * r, static_cast<float>(y - mCursorPos.y) * explosionForce * forceMultY}
+        };
+    }
+
+    mpGameState->StartScene("explode");
 }
