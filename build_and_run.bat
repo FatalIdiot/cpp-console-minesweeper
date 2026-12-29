@@ -1,6 +1,6 @@
 rmdir /s /q "./build"
 cmake -S . -B build
-cmake --build build --target Minesweeper --parallel
-cd build/Debug
+cmake --build build --target Minesweeper --parallel --config Release
+cd build/Release
 Minesweeper
 cd ../..

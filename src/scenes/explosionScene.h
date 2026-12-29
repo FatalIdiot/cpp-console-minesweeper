@@ -8,7 +8,7 @@ class cGameState;
 
 constexpr float gravity = 50.0f;
 constexpr float frameTime = 1.0f / 30.0f;
-constexpr float explosionForce = 5.0f;
+constexpr float explosionForce = 3.0f;
 
 struct ExplosionCell {
     char ch;

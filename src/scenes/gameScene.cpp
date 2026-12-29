@@ -37,19 +37,19 @@ void cGameScene::OnStart() {
 
     for(int i = 0; i < mParams.gridH; i++) {
         for(int j = 0; j < mParams.gridW; j++) {
-            if(mpCellGrid[i * mParams.gridH + j].hasMine)
+            if(mpCellGrid[i * mParams.gridW + j].hasMine)
                 continue;
             int count = 0;
             for(int h = i - 1; h < i + 2; h++) {
-                if(h < 0 || h >= mParams.gridH)
+                if(h < 0 || h >= mParams.gridH - 1)
                     continue;
                 for(int k = j - 1; k < j + 2; k++) {
-                    if(k < 0 || k >= mParams.gridW)
+                    if(k < 0 || k >= mParams.gridW - 1)
                         continue;
-                    if(mpCellGrid[h * mParams.gridH + k].hasMine) count++;
+                    if(mpCellGrid[h * mParams.gridW + k].hasMine) count++;
                 }
             }
-            mpCellGrid[i * mParams.gridH + j].minesCount = count;
+            mpCellGrid[i * mParams.gridW + j].minesCount = count;
         }
     }
 }
@@ -85,18 +85,19 @@ bool cGameScene::HandleInput(int key) {
 
     int cursorX = mCursorPos.x;
     int cursorY = mCursorPos.y;
+    int cursorIndx = mCursorPos.y * mParams.gridW + mCursorPos.x;
     switch(key) {
         case KEY_ESC:
             mpGameState->StartScene("mainmenu");
             return true;
         case KEY_ENTER:
-            if(mpCellGrid[mCursorPos.y * mParams.gridH + mCursorPos.x].isOpen)
+            if(mpCellGrid[cursorIndx].isOpen)
                 return true;
-            mpCellGrid[mCursorPos.y * mParams.gridH + mCursorPos.x].isFlagged = 
-                !mpCellGrid[mCursorPos.y * mParams.gridH + mCursorPos.x].isFlagged;
+            mpCellGrid[cursorIndx].isFlagged = 
+                !mpCellGrid[cursorIndx].isFlagged;
             return true;
         case KEY_SPACE:
-            OpenCell(mpCellGrid[mCursorPos.y * mParams.gridH + mCursorPos.x], mCursorPos);
+            OpenCell(mpCellGrid[cursorIndx], mCursorPos);
             return true;
         case KEY_UP:
             cursorY = std::clamp(--cursorY, 0, mParams.gridH - 1);
@@ -152,11 +153,12 @@ void cGameScene::DrawCell(cWindowManager& window, GameCell& cell, vec2<int> coor
 void cGameScene::OpenCell(GameCell& cell, vec2<int> coords) {
     if(cell.isOpen || cell.isFlagged)
         return;
-    mClosedCells--;
 
     if(cell.hasMine)
         LoseGame();
 
+    mClosedCells--;
+    
     cell.isOpen = true;
     cell.isFlagged = false;
     if(cell.minesCount == 0 && 
@@ -172,12 +174,12 @@ void cGameScene::RevealCells(GameCell& cell, vec2<int> coords) {
         for(int j = coords.x - 1; j < coords.x + 2; j++) {
             if(j < 0 || j >= mParams.gridW)
                 continue;
-            if(mpCellGrid[i * mParams.gridH + j].isOpen)
+            if(mpCellGrid[i * mParams.gridW + j].isOpen)
                 continue;
-            if(mpCellGrid[i * mParams.gridH + j].minesCount == 0) {
-                mpCellGrid[i * mParams.gridH + j].isOpen = true;
+            if(mpCellGrid[i * mParams.gridW + j].minesCount == 0) {
+                mpCellGrid[i * mParams.gridW + j].isOpen = true;
                 mClosedCells--;
-                RevealCells(mpCellGrid[i * mParams.gridH + j], { j, i });
+                RevealCells(mpCellGrid[i * mParams.gridW + j], { j, i });
 
                 for(int h = i - 1; h < i + 2; h++) {
                     if(h < 0 || h >= mParams.gridH)
@@ -185,8 +187,8 @@ void cGameScene::RevealCells(GameCell& cell, vec2<int> coords) {
                     for(int k = j - 1; k < j + 2; k++) {
                         if(k < 0 || k >= mParams.gridW)
                             continue;
-                        if(!mpCellGrid[h * mParams.gridH + k].hasMine && !mpCellGrid[h * mParams.gridH + k].isOpen) {
-                            mpCellGrid[h * mParams.gridH + k].isOpen = true;
+                        if(!mpCellGrid[h * mParams.gridW + k].hasMine && !mpCellGrid[h * mParams.gridW + k].isOpen) {
+                            mpCellGrid[h * mParams.gridW + k].isOpen = true;
                             mClosedCells--;
                         }
                     }
