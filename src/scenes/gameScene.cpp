@@ -41,10 +41,10 @@ void cGameScene::OnStart() {
                 continue;
             int count = 0;
             for(int h = i - 1; h < i + 2; h++) {
-                if(h < 0 || h >= mParams.gridH - 1)
+                if(h < 0 || h >= mParams.gridH)
                     continue;
                 for(int k = j - 1; k < j + 2; k++) {
-                    if(k < 0 || k >= mParams.gridW - 1)
+                    if(k < 0 || k >= mParams.gridW)
                         continue;
                     if(mpCellGrid[h * mParams.gridW + k].hasMine) count++;
                 }
